@@ -1,0 +1,566 @@
+/*
+  index.css
+  ---------
+  Tailwind v4 is configured directly in CSS, not in a separate
+  tailwind.config.js file. This single @import pulls in Tailwind's
+  base styles, components, and utilities -- enabled via the
+  @tailwindcss/vite plugin registered in vite.config.js.
+
+  DESIGN SYSTEM -- "Modern AI SaaS" (ChatGPT / Notion AI / Perplexity
+  inspired): a soft gradient-mesh background, glassmorphism cards
+  (translucent + blurred), a vivid indigo-violet-sky accent range,
+  gradient buttons with a hover "lift + glow", and generous spacing.
+
+  IMPORTANT: every class name below (.card, .btn-primary, .btn-accent,
+  .btn-secondary, .input-field, .field-label, .status-banner-*, etc.)
+  is UNCHANGED from the previous theme. Every component file
+  (UploadForm, AskForm, QuizQuestion, FlashcardCard, StudyPlanResult,
+  ...) references these same class names and CSS variables -- so this
+  redesign takes effect across the entire app without editing a
+  single hook, prop, or piece of business logic anywhere.
+*/
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Base surfaces */
+  --color-paper: #f5f6fb;
+  --color-surface: #ffffff;
+
+  /* Text */
+  --color-ink: #14152b;
+  --color-ink-soft: #5b5d78;
+  --color-ink-faint: #9497b3;
+  --color-border: #e3e4f2;
+  --color-border-soft: #edeefa;
+
+  /* Accent range -- indigo to violet, the primary AI-SaaS gradient */
+  --color-accent-50: #f0eefe;
+  --color-accent-100: #e2ddfd;
+  --color-accent-200: #c8befa;
+  --color-accent-300: #a996f5;
+  --color-accent-400: #8b6eef;
+  --color-accent-500: #7c5cf0;
+  --color-accent-600: #6941e6;
+  --color-accent-700: #5732c4;
+  --color-accent-800: #46299b;
+
+  /* Secondary gradient stop -- sky/cyan, used to close out gradients */
+  --color-secondary-400: #4fb3f0;
+  --color-secondary-500: #2f9ee0;
+  --color-secondary-600: #1c86c8;
+
+  /* Warm gradient stop -- used for the Upload card's distinct accent */
+  --color-warm-400: #f472b6;
+  --color-warm-500: #ec4899;
+  --color-warm-600: #db2777;
+
+  --gradient-brand: linear-gradient(135deg, #6941e6 0%, #7c5cf0 45%, #2f9ee0 100%);
+  --gradient-brand-hover: linear-gradient(135deg, #5732c4 0%, #6941e6 45%, #1c86c8 100%);
+  --gradient-warm: linear-gradient(135deg, #db2777 0%, #ec4899 50%, #7c5cf0 100%);
+  --gradient-warm-hover: linear-gradient(135deg, #b91c5c 0%, #db2777 50%, #6941e6 100%);
+  --gradient-text: linear-gradient(120deg, #46299b 0%, #6941e6 40%, #1c86c8 100%);
+
+  --shadow-card: 0 1px 2px 0 rgba(20, 21, 43, 0.04), 0 1px 3px 0 rgba(20, 21, 43, 0.04);
+  --shadow-card-hover: 0 20px 45px -12px rgba(105, 65, 230, 0.28), 0 4px 12px -4px rgba(20, 21, 43, 0.08);
+  --shadow-pop: 0 20px 40px -12px rgba(105, 65, 230, 0.35);
+  --shadow-glow: 0 8px 24px -6px rgba(105, 65, 230, 0.45);
+  --shadow-glow-warm: 0 8px 24px -6px rgba(219, 39, 119, 0.4);
+
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply antialiased;
+  color: var(--color-ink);
+  min-height: 100vh;
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(circle at 8% -6%, rgba(124, 92, 240, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 88% 4%, rgba(47, 158, 224, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 30% 100%, rgba(236, 72, 153, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 100% 60%, rgba(105, 65, 230, 0.10) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #cfd0ea;
+  border-radius: 9999px;
+  border: 2px solid var(--color-paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #b3b5dc;
+}
+
+/* Focus rings */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-accent-400);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@layer components {
+  /* ---------- Layout shells ---------- */
+  .app-shell {
+    @apply mx-auto w-full max-w-3xl px-4 pb-28 pt-10 sm:px-6 lg:px-8;
+  }
+
+  .app-header {
+    @apply mb-14 flex flex-col items-center gap-5 text-center;
+  }
+
+  .app-logo-badge {
+    @apply flex h-14 w-14 items-center justify-center rounded-3xl;
+    background: var(--gradient-brand);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .app-title {
+    font-family: var(--font-display);
+    @apply text-[2.4rem] font-bold leading-[1.08] tracking-tight sm:text-[3.1rem];
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .app-subtitle {
+    @apply max-w-lg text-[16px] leading-relaxed text-[color:var(--color-ink-soft)];
+  }
+
+  .section-stack > * + * {
+    @apply mt-6;
+  }
+
+  /* ---------- Cards (glassmorphism) ---------- */
+  .card {
+    @apply relative rounded-3xl border p-6 transition-all duration-300 ease-out sm:p-8;
+    border-color: var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: var(--shadow-card);
+    animation: fade-in-up 0.45s ease-out both;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(124, 92, 240, 0.3);
+    transform: translateY(-2px);
+    background: var(--glass-bg-strong);
+  }
+
+  .card-header {
+    @apply mb-6 flex items-start gap-4;
+  }
+
+  .card-icon {
+    @apply flex h-11 w-11 flex-none items-center justify-center rounded-2xl text-white;
+    background: var(--gradient-brand);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .card-icon-ink {
+    @apply flex h-11 w-11 flex-none items-center justify-center rounded-2xl text-white;
+    background: var(--gradient-warm);
+    box-shadow: var(--shadow-glow-warm);
+  }
+
+  .card-title {
+    @apply text-[1.05rem] font-semibold text-[color:var(--color-ink)] sm:text-[1.15rem];
+  }
+
+  .card-description {
+    @apply mt-0.5 text-[13.5px] leading-relaxed text-[color:var(--color-ink-soft)];
+  }
+
+  /* ---------- Form fields ---------- */
+  .field-group {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .field-label {
+    @apply text-xs font-semibold uppercase tracking-wide text-[color:var(--color-ink-soft)];
+  }
+
+  .input-field {
+    @apply rounded-xl border px-3.5 py-2.5 text-sm text-[color:var(--color-ink)] shadow-sm transition-colors duration-150 placeholder:text-[color:var(--color-ink-faint)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[color:var(--color-border-soft)] disabled:text-[color:var(--color-ink-faint)];
+    background: rgba(255, 255, 255, 0.75);
+    border-color: var(--color-border);
+  }
+
+  .input-field:focus {
+    border-color: var(--color-accent-400);
+    background: var(--color-surface);
+  }
+
+  /* ---------- Buttons ----------
+     Note: Tailwind v4's @apply can only resolve real Tailwind
+     utilities, not another custom @layer components class -- so the
+     shared button utilities are inlined into each variant below
+     rather than chained through a base .btn class. */
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 ease-out disabled:cursor-not-allowed;
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--gradient-brand-hover);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 28px -6px rgba(105, 65, 230, 0.55);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  background: var(--color-border);
+  color: var(--color-ink-faint);
+  box-shadow: none;
+}
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 ease-out disabled:cursor-not-allowed;
+    background: var(--gradient-warm);
+    box-shadow: var(--shadow-glow-warm);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--gradient-warm-hover);
+    transform: translateY(-1.5px);
+    box-shadow: 0 12px 28px -6px rgba(219, 39, 119, 0.5);
+  }
+  .btn-accent:disabled {
+    background: var(--color-border);
+    color: var(--color-ink-faint);
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium text-[color:var(--color-ink)] transition-all duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-40;
+    background: rgba(255, 255, 255, 0.6);
+    border-color: var(--color-border);
+    backdrop-filter: blur(8px);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: var(--color-accent-300);
+    transform: translateY(-1px);
+  }
+
+/* ============================= */
+/* Result Card (Add Here) */
+/* ============================= */
+
+.result-card {
+  @apply mt-6 rounded-3xl border p-6;
+  background: rgba(255,255,255,.78);
+  border-color: var(--color-border);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-card);
+  animation: fade-in-up .35s ease;
+}
+
+.result-header {
+  @apply mb-5 flex items-center gap-2 text-lg font-semibold;
+  color: var(--color-accent-600);
+}
+
+.result-content {
+  @apply whitespace-pre-wrap text-[15px] leading-8;
+  color: var(--color-ink);
+}
+
+.result-text {
+  @apply text-[15px] leading-7;
+}
+
+  /* ---------- Misc ---------- */
+  .pill-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold;
+    border-color: rgba(124, 92, 240, 0.25);
+    background: rgba(124, 92, 240, 0.08);
+    color: var(--color-accent-700);
+    backdrop-filter: blur(6px);
+  }
+
+  .status-banner-error {
+    @apply mt-4 rounded-2xl border p-4 text-sm leading-relaxed;
+    border-color: rgba(248, 113, 113, 0.35);
+    background: rgba(254, 242, 242, 0.85);
+    color: #b91c1c;
+    backdrop-filter: blur(8px);
+  }
+  .status-banner-success {
+    @apply mt-4 rounded-2xl border p-4 text-sm leading-relaxed;
+    border-color: rgba(124, 92, 240, 0.25);
+    background: rgba(240, 238, 254, 0.85);
+    color: var(--color-accent-800);
+    backdrop-filter: blur(8px);
+  }
+  .ai-response-card {
+  @apply mt-6 rounded-2xl border p-6;
+
+  background: #ffffff;
+  border: 1px solid #e7e4ff;
+
+  box-shadow:
+    0 8px 24px rgba(105,65,230,.08),
+    0 2px 8px rgba(0,0,0,.04);
+
+  animation: fade-in-up .35s ease;
+}
+
+.ai-response-card h1,
+.ai-response-card h2,
+.ai-response-card h3,
+.ai-response-card h4 {
+  color: var(--color-accent-700);
+  font-weight: 700;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+.ai-response-card p {
+  color: #2b2b40;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.ai-response-card strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+.ai-response-card ul,
+.ai-response-card ol {
+  margin-left: 22px;
+  margin-bottom: 16px;
+}
+
+.ai-response-card li {
+  margin-bottom: 8px;
+}
+
+.ai-response-card code {
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+  .divider {
+    @apply my-6 h-px w-full;
+    background: var(--color-border-soft);
+  }
+
+  .fade-in {
+    animation: fade-in-up 0.35s ease-out both;
+  }
+
+  /* ---------- Hero extras (used only in Home.jsx's header block) ---------- */
+  .hero-eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-wide;
+    border-color: rgba(124, 92, 240, 0.3);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--color-accent-700);
+    backdrop-filter: blur(8px);
+  }
+
+  .feature-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium text-[color:var(--color-ink-soft)];
+    border-color: var(--color-border);
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(6px);
+  }
+
+  /* ---------- Navigation (Header.jsx) ---------- */
+  .nav-link {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-[color:var(--color-ink-soft)] transition-colors duration-150;
+  }
+  .nav-link:hover {
+    background: var(--color-border-soft);
+    color: var(--color-ink);
+  }
+  .nav-link-active {
+    background: rgba(124, 92, 240, 0.1);
+    color: var(--color-accent-700);
+  }
+  .nav-link-active:hover {
+    background: rgba(124, 92, 240, 0.14);
+    color: var(--color-accent-700);
+  }
+
+  .nav-link-mobile {
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[color:var(--color-ink-soft)] transition-colors duration-150;
+  }
+  .nav-link-mobile:hover {
+    background: var(--color-border-soft);
+    color: var(--color-ink);
+  }
+  .nav-link-mobile-active {
+    background: rgba(124, 92, 240, 0.1);
+    color: var(--color-accent-700);
+  }
+
+  .shadow-nav {
+    box-shadow: 0 4px 20px -8px rgba(20, 21, 43, 0.12), 0 1px 3px 0 rgba(20, 21, 43, 0.05);
+  }
+}
+/* ===========================
+   AI RESPONSE CARD
+=========================== */
+
+.ask-response-card {
+  margin-top: 24px;
+  padding: 28px;
+  border-radius: 22px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(250,248,255,.98),
+    rgba(243,246,255,.98)
+  );
+
+  border: 1px solid #ddd6fe;
+
+  box-shadow:
+    0 12px 35px rgba(99,102,241,.08),
+    0 2px 8px rgba(0,0,0,.05);
+}
+
+.response-header{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.response-icon{
+  width:54px;
+  height:54px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+
+  background:var(--gradient-brand);
+
+  color:white;
+
+  box-shadow:var(--shadow-glow);
+}
+
+.response-title{
+  font-size:22px;
+  font-weight:700;
+  color:#4338ca;
+}
+
+.response-subtitle{
+  font-size:14px;
+  color:#6b7280;
+  margin-top:2px;
+}
+
+/* Markdown Styling */
+
+.response-content{
+  color:#1f2937;
+  line-height:1.9;
+  font-size:16px;
+}
+
+.response-content h1,
+.response-content h2,
+.response-content h3{
+  margin-top:28px;
+  margin-bottom:14px;
+
+  font-size:22px;
+
+  color:#312e81;
+
+  font-weight:700;
+}
+
+.response-content strong{
+  color:#111827;
+  font-weight:700;
+}
+
+.response-content p{
+  margin-bottom:14px;
+}
+
+.response-content ul,
+.response-content ol{
+  margin:16px 0;
+  padding-left:24px;
+}
+
+.response-content li{
+  margin-bottom:10px;
+}
+
+.response-content code{
+  background:#eef2ff;
+  color:#4338ca;
+  padding:2px 6px;
+  border-radius:6px;
+}
+
+.response-content pre{
+  background:#1f2937;
+  color:white;
+  padding:18px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
